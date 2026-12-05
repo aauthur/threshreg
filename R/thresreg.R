@@ -118,7 +118,7 @@ threshreg <- function(formula, data, lower) {
   ))
 
   #The other warnings were annoying and handled automatically by optim. The only really relevant warning is
-  #when optim fails to converge. 
+  #when optim fails to converge.
   if (res$convergence != 0) {
     warning("optim did not converge (code ", res$convergence, ").")
   }
@@ -150,33 +150,124 @@ threshreg <- function(formula, data, lower) {
 
 
 
+
 #' Fit Thresholded Negative Binomial Regression on Network Data
 #'
-#' Fits a thresholded negative binomial regression model on network
-#' count data represented by a matrix. The model may include row-level,
-#' column-level, and edge-level covariates.
+#' Fits a thresholded negative binomial regression model on a
+#' matrix of network count data using a collection of covariate
+#' matrices. Each covariate matrix must have the same dimensions
+#' as the response matrix.
 #'
-#' @param M A matrix of observed counts. Zero and NA entries are
-#'   interpreted as censored observations.
-#' @param covariates A list containing up to three named lists:
-#'   `row`, `col`, and `edge`. Row-level covariates are vectors
-#'   of length `nrow(M)`, column-level covariates are vectors of
-#'   length `ncol(M)`, and edge-level covariates are matrices
-#'   with the same dimensions as `M`.
-#' @param lower A positive integer specifying the reporting threshold.
+#' @param M A numeric matrix of observed counts. When `lower > 0`,
+#'   zeros and NAs represent censored observations. When
+#'   `lower = 0`, zeros are observed exactly and NAs are invalid.
+#' @param covariates A list of numeric covariate matrices, each
+#'   having the same dimensions as `M`. Covariates may be supplied
+#'   as variables, for example `list(drive_time, enrollment)` (where each
+#'   is a named matrix), in which case their variable names are used as coefficient
+#'   names.
+#' @param lower A nonnegative reporting threshold. Setting
+#'   `lower = 0` fits ordinary negative binomial regression.
+#'   Non-integer thresholds are permitted with a warning.
 #'
 #' @details
-#' Row-level and column-level covariates are internally expanded
-#' to match the dimensions of `M`. The resulting data are converted
-#' to tabular form and passed to `threshreg()`.
+#' Each covariate matrix is converted to a vector,
+#'   consistently with the response matrix. Node-level
+#'   covariates must therefore be expanded to
+#'   matrices by the user before fitting (which is probably the format
+#'   the user would be working with anyways).
 #'
-#' An intercept is included automatically. Covariate names must
-#' be unique across all three groups.
+#' The resulting data are passed to `threshreg()`, with an
+#'   intercept included automatically.
+#'
+#' Covariate names must be unique and valid R variable names.
 #'
 #' @return An object of class `threshreg` containing the fitted
-#'   regression model. Predictions retain the dimensions of `M`.
+#'   model and original network dimensions.
 #'
 #' @export
-threshreg_network <- function(M, covariates, lower) {
+threshreg_network <- function(M, covariates = list(), lower) {
 
+  # Validate response matrix
+  if (!is.matrix(M) || !is.numeric(M) ||
+      nrow(M) == 0L || ncol(M) == 0L) {
+    stop("'M' must be a nonempty numeric matrix.")
+  }
+
+  # Capture covariate expressions to recover variable names
+  cov_expr <- substitute(covariates)
+
+  if (!is.list(covariates)) {
+    stop("'covariates' must be a list of matrices.")
+  }
+
+  # Start with flattened response
+  df <- data.frame(Y = as.vector(M))
+
+  # Get provided names, if any
+  cov_names <- names(covariates)
+
+  if (is.null(cov_names)) {
+    cov_names <- rep("", length(covariates))
+  }
+
+  # Infer names from list(drive_time, enrollment, ...)
+  if (anyNA(cov_names)) {
+    stop("Covariate names cannot be NA.")
+  }
+  
+  if (any(!nzchar(cov_names)) &&
+      is.call(cov_expr) &&
+      identical(cov_expr[[1L]], as.name("list"))) {
+
+    expressions <- as.list(cov_expr)[-1L]
+
+    for (j in seq_along(cov_names)) {
+      if (!nzchar(cov_names[j]) && is.symbol(expressions[[j]])) {
+        cov_names[j] <- as.character(expressions[[j]])
+      }
+    }
+  }
+
+  # Validate names
+  if (anyNA(cov_names) ||
+      any(!nzchar(cov_names)) ||
+      anyDuplicated(cov_names) > 0L ||
+      any(make.names(cov_names) != cov_names) ||
+      any(cov_names == "Y")) {
+    stop("Covariates must have unique, valid names. ",
+         "Use list(x, y) or list(name = matrix, ...).")
+  }
+
+  # Validate and flatten all covariate matrices
+  for (j in seq_along(covariates)) {
+
+    x <- covariates[[j]]
+
+    if (!is.matrix(x) || !is.numeric(x) ||
+        !identical(dim(x), dim(M)) ||
+        any(!is.finite(x))) {
+      stop("Covariate '", cov_names[j],
+           "' must be a finite numeric matrix matching M.")
+    }
+
+    df[[cov_names[j]]] <- as.vector(x)
+  }
+
+  # Construct formula
+  if (length(cov_names) == 0L) {
+    formula <- Y ~ 1
+  } else {
+    formula <- stats::reformulate(cov_names, response = "Y")
+  }
+
+  # Fit the existing tabular model
+  fit <- threshreg(formula, data = df, lower = lower)
+
+  # Preserve the network dimensions
+  fit$network_dim <- dim(M)
+  fit$network_dimnames <- dimnames(M)
+
+  return(fit)
 }
+

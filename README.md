@@ -24,29 +24,22 @@ remotes::install_github("aauthur/threshreg")
 
 ## Development Status
 
-The goal is to complete the core functionality of the package by the
-24th, and then use the remainder of the time to work on preparing the
-presentation and constructing interesting and illuminative examples.
-
-Currently, I have implemented the censor.R functions and associated
-testing, the modified negative log likelihood helper that is central to
-the package’s logic, a working prototype of the threshreg fit function
-on tabular data, and I have implemented some simulations in
-test-threshreg.R (these will likely need to be moved to a more
-appropriate place). I still need to implement the methods.R functions to
-make threshreg function objects analogous to other regression packages,
-the network analog of the tabular function, and clean everything up.
-
-After the fundamental logic and testing has been implemented, I will
-work on some visual examples (analogous to what is currently in the
-test-threshreg.R file). These will become part of my presentation.
+Currently this package supports two core functions, `threshreg` which
+takes tabular data, and `threshreg_network` which accepts network data
+(i.e. matrices as covariates/response). The functions fit a
+“thresholded” negative binomial regression model, which tend to give
+more accurate covariate coefficient estimates and predictions than a
+naive model fit when a reporting threshold is known. The package also
+has an extensive automated testing suite.
 
 ## AI Use
 
 ChatGPT in browser was used to help code ROxygen function descriptions
 based on informal descriptions, to create the plots in test-threshreg.R,
 and to help with argument validation for core threshreg function on
-tabular data.
+tabular data. I also used ChatGPT in browser to help create more
+comprehensive tests for the core threshreg functions.
 
 Google search AI was used to explain the syntax for optim function
-utilized in threshreg.R for the core tabular function.
+utilized in threshreg.R for the core tabular function, and how to create
+an object in R and associated methods.

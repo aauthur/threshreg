@@ -142,3 +142,60 @@ test_that("predict.threshreg handles models without intercepts", {
   expect_length(fit$coefficients, 2)
 
 })
+
+
+test_that("Tabular predictions return a vector", {
+
+  fit <- make_test_fit()
+
+  predictions <- predict(fit)
+
+  expect_true(is.vector(predictions))
+  expect_false(is.matrix(predictions))
+  expect_null(dim(predictions))
+
+})
+
+
+test_that("Network predictions return a matrix", {
+
+  set.seed(123)
+
+  M <- matrix(rnbinom(120, size = 5, mu = 10), nrow = 12)
+  M[M < 4] <- 0
+
+  fit <- threshreg_network(M, lower = 4)
+
+  predictions <- predict(fit)
+
+  expect_true(is.matrix(predictions))
+  expect_identical(dim(predictions), dim(M))
+  expect_equal(as.vector(predictions), fit$fitted.values)
+
+})
+
+
+test_that("Network predictions preserve row and column names", {
+
+  set.seed(123)
+
+  M <- matrix(
+    rnbinom(120, size = 5, mu = 10),
+    nrow = 12,
+    dimnames = list(
+      paste0("row_", 1:12),
+      paste0("col_", 1:10)
+    )
+  )
+
+  M[M < 4] <- 0
+
+  fit <- threshreg_network(M, lower = 4)
+
+  predictions <- predict(fit)
+
+  expect_identical(dimnames(predictions), dimnames(M))
+  expect_identical(rownames(predictions), rownames(M))
+  expect_identical(colnames(predictions), colnames(M))
+
+})

@@ -26,8 +26,8 @@
   censored <- lower > 0 & (is.na(z) | z == 0)
 
   #Compute likelihood of uncensored values.
-  likelihood_uncensored <- sum(dnbinom(z[uncensored], size = exp(log_r), mu = mu[uncensored], log = TRUE))
-  likelihood_censored <- sum(pnbinom(ceiling(lower - 1), size = exp(log_r), mu = mu[censored], log.p = TRUE))
+  likelihood_uncensored <- sum(stats::dnbinom(z[uncensored], size = exp(log_r), mu = mu[uncensored], log = TRUE))
+  likelihood_censored <- sum(stats::pnbinom(ceiling(lower - 1), size = exp(log_r), mu = mu[censored], log.p = TRUE))
 
   return(-likelihood_censored - likelihood_uncensored)
 }

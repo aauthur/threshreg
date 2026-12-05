@@ -41,11 +41,11 @@ print.threshreg <- function(x) {
 predict.threshreg <- function(object, newdata = NULL) {
   # If no new data, return the existing fitted means.
   if (is.null(newdata)) {
-    return(object$fitted.values)
-  }
+    predictions <- object$fitted.values
+  } else {
 
   # Get the predictor portion of the original formula.
-  tt <- delete.response(terms(object$formula))
+  tt <- stats::delete.response(terms(object$formula))
 
   # Check that all predictor variables are present
   required_vars <- all.vars(tt)
@@ -57,8 +57,8 @@ predict.threshreg <- function(object, newdata = NULL) {
   }
 
   # Construct the new design matrix.
-  mf <- model.frame(tt, data = newdata, na.action = na.pass)
-  X_new <- model.matrix(tt, data = mf)
+  mf <- stats::model.frame(tt, data = newdata, na.action = na.pass)
+  X_new <- stats::model.matrix(tt, data = mf)
 
   # Check that the design matrix is valid.
   if (any(!is.finite(X_new))) {
@@ -70,5 +70,24 @@ predict.threshreg <- function(object, newdata = NULL) {
   }
 
   # Compute predicted means.
-  return(as.vector(exp(X_new %*% object$coefficients)))
+  predictions <- as.vector(exp(X_new %*% object$coefficients))
+
+  }
+
+  #Convert predictions to a matrix if called from network function
+  if (!is.null(object$network_dim)) {
+
+    if (length(predictions) != prod(object$network_dim)) {
+      stop("New data must match the original network dimensions.")
+    }
+
+    return(matrix(
+      predictions,
+      nrow = object$network_dim[1],
+      ncol = object$network_dim[2],
+      dimnames = object$network_dimnames
+    ))
+  }
+
+  return(predictions)
 }

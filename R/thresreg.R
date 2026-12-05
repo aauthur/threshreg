@@ -48,9 +48,9 @@ threshreg <- function(formula, data, lower) {
   }
 
   # Construct model inputs
-  mf <- model.frame(formula, data = data, na.action = na.pass)
+  mf <- stats::model.frame(formula, data = data, na.action = na.pass)
 
-  z <- model.response(mf)
+  z <- stats::model.response(mf)
 
   # Check response and covariates
   if (!is.numeric(z)) {
@@ -61,7 +61,7 @@ threshreg <- function(formula, data, lower) {
     stop("Covariates cannot contain missing values.")
   }
 
-  X <- model.matrix(formula, data = mf)
+  X <- stats::model.matrix(formula, data = mf)
 
   if (any(!is.finite(X))) {
     stop("Design matrix contains non-finite values.")
@@ -111,7 +111,7 @@ threshreg <- function(formula, data, lower) {
   #We avoid setting this parameter too low (for r = e^this \in (0, 1), variance increases a lot, so we start modestly).
   theta <- c(theta, log(1.25))
 
-  res <- suppressWarnings(optim(
+  res <- suppressWarnings(stats::optim(
     par = theta,
     fn = function(par) .nll_nb(par, X = X, z = z, lower = lower),
     method = "BFGS"
@@ -215,7 +215,7 @@ threshreg_network <- function(M, covariates = list(), lower) {
   if (anyNA(cov_names)) {
     stop("Covariate names cannot be NA.")
   }
-  
+
   if (any(!nzchar(cov_names)) &&
       is.call(cov_expr) &&
       identical(cov_expr[[1L]], as.name("list"))) {

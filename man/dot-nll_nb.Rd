@@ -9,12 +9,12 @@
 \arguments{
 \item{theta}{A numeric vector containing the regression
 coefficients (beta) and the logarithm of the
-negative binomial size parameter.}
+negative binomial size parameter. A (p+1)x1 vector.}
 
-\item{X}{The regression design matrix.}
+\item{X}{The nxp regression design matrix. This will be preprocessed in the case of network data.}
 
 \item{z}{A numeric vector of observed responses, with
-zero or NA indicating censored observations.}
+zero or NA indicating censored observations. (nx1) vector.}
 
 \item{lower}{A positive integer specifying the
 reporting threshold.}

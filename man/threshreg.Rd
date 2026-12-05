@@ -13,7 +13,8 @@ the covariates.}
 \item{data}{A data frame containing the response variable and
 covariates.}
 
-\item{lower}{A positive integer specifying the reporting threshold.}
+\item{lower}{A positive integer specifying the reporting threshold. Wheen passed as
+zero, this is interpreted as an uncensored problem, i.e. ordinary negative binomial regression.}
 }
 \value{
 An object of class \code{threshreg} containing the estimated

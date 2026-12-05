@@ -39,5 +39,36 @@ print.threshreg <- function(x) {
 #'
 #' @export
 predict.threshreg <- function(object, newdata = NULL) {
+  # If no new data, return the existing fitted means.
+  if (is.null(newdata)) {
+    return(object$fitted.values)
+  }
 
+  # Get the predictor portion of the original formula.
+  tt <- delete.response(terms(object$formula))
+
+  # Check that all predictor variables are present
+  required_vars <- all.vars(tt)
+  missing_vars <- setdiff(required_vars, names(newdata))
+
+  if (length(missing_vars) > 0) {
+    stop("Missing variables in newdata: ",
+         paste(missing_vars, collapse = ", "))
+  }
+
+  # Construct the new design matrix.
+  mf <- model.frame(tt, data = newdata, na.action = na.pass)
+  X_new <- model.matrix(tt, data = mf)
+
+  # Check that the design matrix is valid.
+  if (any(!is.finite(X_new))) {
+    stop("New design matrix contains non-finite values.")
+  }
+
+  if (!identical(colnames(X_new), names(object$coefficients))) {
+    stop("New design matrix does not match the fitted model.")
+  }
+
+  # Compute predicted means.
+  return(as.vector(exp(X_new %*% object$coefficients)))
 }

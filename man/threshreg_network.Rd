@@ -4,34 +4,42 @@
 \alias{threshreg_network}
 \title{Fit Thresholded Negative Binomial Regression on Network Data}
 \usage{
-threshreg_network(M, covariates, lower)
+threshreg_network(M, covariates = list(), lower)
 }
 \arguments{
-\item{M}{A matrix of observed counts. Zero and NA entries are
-interpreted as censored observations.}
+\item{M}{A numeric matrix of observed counts. When \code{lower > 0},
+zeros and NAs represent censored observations. When
+\code{lower = 0}, zeros are observed exactly and NAs are invalid.}
 
-\item{covariates}{A list containing up to three named lists:
-\code{row}, \code{col}, and \code{edge}. Row-level covariates are vectors
-of length \code{nrow(M)}, column-level covariates are vectors of
-length \code{ncol(M)}, and edge-level covariates are matrices
-with the same dimensions as \code{M}.}
+\item{covariates}{A list of numeric covariate matrices, each
+having the same dimensions as \code{M}. Covariates may be supplied
+as variables, for example \code{list(drive_time, enrollment)} (where each
+is a named matrix), in which case their variable names are used as coefficient
+names.}
 
-\item{lower}{A positive integer specifying the reporting threshold.}
+\item{lower}{A nonnegative reporting threshold. Setting
+\code{lower = 0} fits ordinary negative binomial regression.
+Non-integer thresholds are permitted with a warning.}
 }
 \value{
 An object of class \code{threshreg} containing the fitted
-regression model. Predictions retain the dimensions of \code{M}.
+model and original network dimensions.
 }
 \description{
-Fits a thresholded negative binomial regression model on network
-count data represented by a matrix. The model may include row-level,
-column-level, and edge-level covariates.
+Fits a thresholded negative binomial regression model on a
+matrix of network count data using a collection of covariate
+matrices. Each covariate matrix must have the same dimensions
+as the response matrix.
 }
 \details{
-Row-level and column-level covariates are internally expanded
-to match the dimensions of \code{M}. The resulting data are converted
-to tabular form and passed to \code{threshreg()}.
+Each covariate matrix is converted to a vector,
+consistently with the response matrix. Node-level
+covariates must therefore be expanded to
+matrices by the user before fitting (which is probably the format
+the user would be working with anyways).
 
-An intercept is included automatically. Covariate names must
-be unique across all three groups.
+The resulting data are passed to \code{threshreg()}, with an
+intercept included automatically.
+
+Covariate names must be unique and valid R variable names.
 }

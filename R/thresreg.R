@@ -28,7 +28,6 @@
 #'
 #' @export
 threshreg <- function(formula, data, lower) {
-
   # Argument parsing and validation:
 
   if (!inherits(formula, "formula") || length(formula) != 3L) {
@@ -48,8 +47,8 @@ threshreg <- function(formula, data, lower) {
   }
 
   # Construct model inputs
-  mf <- stats::model.frame(formula, data = data, na.action = na.pass)
-
+  mf <- stats::model.frame(formula, data = data, na.action = stats::na.pass)
+  
   z <- stats::model.response(mf)
 
   # Check response and covariates
@@ -113,7 +112,8 @@ threshreg <- function(formula, data, lower) {
 
   res <- suppressWarnings(stats::optim(
     par = theta,
-    fn = function(par) .nll_nb(par, X = X, z = z, lower = lower),
+    fn = function(par)
+      .nll_nb(par, X = X, z = z, lower = lower),
     method = "BFGS"
   ))
 
@@ -187,7 +187,6 @@ threshreg <- function(formula, data, lower) {
 #'
 #' @export
 threshreg_network <- function(M, covariates = list(), lower) {
-
   # Validate response matrix
   if (!is.matrix(M) || !is.numeric(M) ||
       nrow(M) == 0L || ncol(M) == 0L) {
@@ -219,7 +218,6 @@ threshreg_network <- function(M, covariates = list(), lower) {
   if (any(!nzchar(cov_names)) &&
       is.call(cov_expr) &&
       identical(cov_expr[[1L]], as.name("list"))) {
-
     expressions <- as.list(cov_expr)[-1L]
 
     for (j in seq_along(cov_names)) {
@@ -235,19 +233,21 @@ threshreg_network <- function(M, covariates = list(), lower) {
       anyDuplicated(cov_names) > 0L ||
       any(make.names(cov_names) != cov_names) ||
       any(cov_names == "Y")) {
-    stop("Covariates must have unique, valid names. ",
-         "Use list(x, y) or list(name = matrix, ...).")
+    stop(
+      "Covariates must have unique, valid names. ",
+      "Use list(x, y) or list(name = matrix, ...)."
+    )
   }
 
   # Validate and flatten all covariate matrices
   for (j in seq_along(covariates)) {
-
     x <- covariates[[j]]
 
     if (!is.matrix(x) || !is.numeric(x) ||
         !identical(dim(x), dim(M)) ||
         any(!is.finite(x))) {
-      stop("Covariate '", cov_names[j],
+      stop("Covariate '",
+           cov_names[j],
            "' must be a finite numeric matrix matching M.")
     }
 
@@ -270,4 +270,3 @@ threshreg_network <- function(M, covariates = list(), lower) {
 
   return(fit)
 }
-

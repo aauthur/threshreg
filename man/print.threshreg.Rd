@@ -4,10 +4,12 @@
 \alias{print.threshreg}
 \title{Print a Thresholded Regression Model}
 \usage{
-\method{print}{threshreg}(x)
+\method{print}{threshreg}(x, ...)
 }
 \arguments{
 \item{x}{An object of class \code{threshreg}.}
+
+\item{...}{Additional arguments (unused).}
 }
 \value{
 The fitted model object, invisibly.
